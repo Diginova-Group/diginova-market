@@ -79,6 +79,10 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
 .btn:disabled{opacity:.55;cursor:default}
 .bar b{font:700 19px/1.15 Outfit,sans-serif;white-space:nowrap}
 .bar .in>div{flex:none}.bar .btn{flex:0 1 420px;padding-inline:10px}@media(max-width:480px){.bar .btn{font-size:15.5px}.bar b{font-size:17px}.bar .in{gap:10px}}
+.pan{position:fixed;inset:0;z-index:9;background:#050b2ccc;display:flex;align-items:flex-end;justify-content:center}
+.pan>div{background:var(--bg);width:100%;max-width:520px;max-height:100%;overflow:auto;border-radius:20px 20px 0 0;padding:22px 20px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:12px}
+.pan h2{font-size:25px}.pan .go{background:#1da851;color:#fff;font-size:18px;min-height:60px}
+.pan .num{font:700 22px/1.2 Outfit,sans-serif;color:var(--link);text-decoration:none;user-select:all}
 .team{display:grid;gap:18px;max-width:720px!important}
 .ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
 .ph img{width:100%;border-radius:11px;display:block}.ph a{color:var(--link);display:block;padding:10px 0;font-weight:600}
@@ -120,6 +124,13 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
 <section class="band"><div class="in"><h2>Commander en trois étapes</h2><ol class="steps"><li><b>Choisissez</b>La couleur, la quantité et votre ville ou quartier.</li><li><b>Envoyez le message</b>WhatsApp s'ouvre avec votre commande déjà écrite.</li><li><b>Recevez votre commande</b>Livraison partout en Guinée, gratuite à Conakry. Pour les autres villes, votre conseiller vous donne le tarif.</li></ol></div></section>
 <div class="bar"><div class="in"><div><small id="btx"></small><b id="total"></b></div><button class="btn" id="wa">Commander sur WhatsApp</button></div></div>
 </main>
+
+<div class="pan" id="pan" role="dialog" aria-modal="true" aria-labelledby="pt" hidden><div>
+ <h2 id="pt">Dernière étape</h2><p>Ouvrez WhatsApp, puis appuyez sur <b>Envoyer</b>. <span id="pn"></span> reçoit alors votre commande.</p>
+ <a class="btn go" id="go1">Ouvrir WhatsApp</a>
+ <p><small>WhatsApp ne s'ouvre pas ? Écrivez ou appelez ce numéro :</small><a class="num" id="ptel"></a></p>
+ <a class="btn alt" id="go2">Essayer autrement</a><button class="btn alt" id="pcopie">Copier ma commande</button>
+ <button class="btn alt" id="pfin">Retour au site</button></div></div>
 
 <main id="team" class="band" hidden><div class="in team">
  <h1>Espace commerciaux</h1><p>Choisissez votre nom, puis partagez votre lien. Les clients qui passent par lui vous écrivent directement.</p>
@@ -194,9 +205,18 @@ $('wa').onclick=async()=>{
   await Promise.race([pret,new Promise(f=>setTimeout(f,2500))]);
   if(!col.stock){envoi=false;maj();return}
   const[rep,src]=await choisir(),va=message(rep);
-  await Promise.race([noter(rep,src),new Promise(f=>setTimeout(f,700))]);
-  location.href=va;setTimeout(()=>{envoi=false;maj()},2500);
+  if(va!==note){note=va;await Promise.race([noter(rep,src),new Promise(f=>setTimeout(f,700))])}
+  const txt=new URL(va).searchParams.get('text');
+  $('pn').textContent=rep.nom;$('go1').href=va;$('go2').href='whatsapp://send?phone='+rep.tel+'&text='+encodeURIComponent(txt);
+  $('ptel').textContent='+'+rep.tel.replace(/^224(\d{3})(\d\d)(\d\d)(\d\d)$/,'224 $1 $2 $3 $4');$('ptel').href='tel:+'+rep.tel;
+  $('pcopie').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch{const t=document.createElement('textarea');t.value=txt;$('pan').append(t);t.select();try{ok=document.execCommand('copy')}catch{}t.remove()}$('pcopie').textContent=ok?'Commande copiée':'Copie impossible ici'};
+  $('pcopie').textContent='Copier ma commande';$('pan').hidden=false;$('go1').focus();envoi=false;maj();
+  /* Dans Facebook ou Instagram, seule une vraie pression sur un lien ouvre WhatsApp de façon fiable */
+  if(!/FBAN|FBAV|FB_IAB|Instagram/i.test(navigator.userAgent))location.href=va;
 };
+let note='';
+$('pfin').onclick=()=>{$('pan').hidden=true;$('wa').focus()};
+addEventListener('keydown',e=>{if(e.key==='Escape')$('pan').hidden=true});
 addEventListener('pageshow',()=>{envoi=false;if(P)maj()});
 async function charger(){
   const[c,s]=await Promise.allSettled([liste('site_commerciaux'),liste('site_stock')]);
