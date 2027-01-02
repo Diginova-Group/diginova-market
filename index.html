@@ -35,8 +35,8 @@ header span{font-size:14px}
 .gal{position:relative}
 .rail{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:18px;scrollbar-width:none;background:var(--card)}
 .rail::-webkit-scrollbar{display:none}
-.rail img{flex:0 0 100%;width:100%;aspect-ratio:1;object-fit:cover;scroll-snap-align:start;display:block}
-.nav{position:absolute;top:calc(50% - 40px);width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#0d1433;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 2px 8px #0003}
+.rail img{flex:0 0 100%;width:100%;height:auto;aspect-ratio:1;object-fit:cover;scroll-snap-align:start;display:block}
+.nav{position:absolute;top:calc(50% - 48px);width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#0d1433;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 2px 8px #0003}
 .nav.p{left:10px}.nav.n{right:10px}
 .th{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin-top:9px}
 .th button{padding:0;border:2px solid transparent;border-radius:9px;overflow:hidden;background:none;cursor:pointer;aspect-ratio:1}
@@ -90,7 +90,9 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
 .ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
 .ph img{width:100%;border-radius:11px;display:block}.ph a{color:var(--link);display:block;padding:10px 0;font-weight:600}
 .lnk{background:var(--card);padding:14px;border-radius:12px;overflow-wrap:anywhere}
-@media(max-width:680px){.shop,.demo .in{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:1fr;gap:14px}}
+#dispo{font-weight:600;margin-top:8px}
+.ok{list-style:none;margin:0;padding:0;display:grid;gap:7px}.ok li{padding-left:28px;position:relative}.ok li::before{content:"";position:absolute;left:5px;top:5px;width:6px;height:11px;border:solid #1da851;border-width:0 3px 3px 0;transform:rotate(42deg)}
+@media(max-width:680px){header.band{padding-block:9px}.brand{font-size:18px}header span{font-size:13px}.shop{gap:14px}#shop>.band:first-child{padding-top:12px}.rail img{aspect-ratio:4/3}.nav{top:calc(50% - 46px)}.th{gap:5px;margin-top:7px}.info{gap:14px}.info h1{font-size:27px}.price{font-size:31px}.shop,.demo .in{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:1fr;gap:14px}}
 </style>
 <header class="band"><div class="in"><div class="brand">DIGINOVA MARKET</div><span>Livraison partout en Guinée, gratuite à Conakry</span></div></header>
 
@@ -101,10 +103,11 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
   <div class="th" id="th"></div></div>
  <div class="info">
   <div><h1 id="nom"></h1><p id="desc" style="margin-top:10px;color:var(--soft)"></p></div>
-  <div class="price" id="prix"></div>
+  <div><div class="price" id="prix"></div><p id="dispo"></p></div>
   <fieldset><legend>Couleur de la monture</legend><div class="cols" id="cols"></div></fieldset>
   <div class="row"><div><span class="l" style="font-weight:600;display:block;margin-bottom:7px">Quantité</span><div class="q"><button id="moins" aria-label="Diminuer">−</button><output id="qte">1</output><button id="plus" aria-label="Augmenter">+</button></div></div>
   </div>
+  <ul class="ok"><li>Livraison gratuite à Conakry</li><li>Livraison possible partout en Guinée</li><li>Vous ne payez rien en ligne : un conseiller vous contacte d'abord</li></ul>
   <ul class="facts" id="facts"></ul>
  </div>
 </div></section>
@@ -125,7 +128,7 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
 </div></section>
 <section class="band" id="autres" hidden><div class="in"><h2>Tous nos articles</h2><div class="tiles" id="tiles"></div></div></section>
 <section class="band"><div class="in"><h2>Commander en trois étapes</h2><ol class="steps"><li><b>Choisissez</b>La couleur et la quantité.</li><li><b>Laissez votre numéro</b>Un conseiller vous contacte pour confirmer la commande.</li><li><b>Recevez votre commande</b>Livraison partout en Guinée, gratuite à Conakry. Pour les autres villes, votre conseiller vous donne le tarif.</li></ol></div></section>
-<div class="bar"><div class="in"><div><small id="btx"></small><b id="total"></b></div><button class="btn" id="wa">Commander</button></div></div>
+<div class="bar"><div class="in"><div><small id="btx"></small><b id="total"></b></div><button class="btn" id="wa">Commander maintenant</button></div></div>
 </main>
 
 <div class="pan" id="pan" role="dialog" aria-modal="true" aria-labelledby="pt" hidden><div>
@@ -183,14 +186,14 @@ const hash=()=>location.hash.slice(1);
 const find=x=>actifs.find(c=>c.id===String(x||'').toLowerCase());
 const retenir=id=>{garde=id;try{localStorage.setItem('dm-r',id)}catch{}};
 const lien=()=>find(new URLSearchParams(location.search).get('c'))||find(hash());
-let P,col,n=1,envoi=false;
+let P,col,n=1,envoi=false,lu=false;
 const go=i=>{const r=$('rail');r.scrollTo({left:i*r.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 const cur=()=>Math.round($('rail').scrollLeft/$('rail').clientWidth)||0;
 const mark=()=>[...$('th').children].forEach((b,i)=>b.setAttribute('aria-current',i===cur()));
 function maj(){
   const t=P.prix*n;$('qte').textContent=n;$('total').textContent=gnf(t);$('btx').textContent=n+' × '+col.nom;
   
-  const fini=!col.stock;$('wa').disabled=fini||envoi;$('wa').textContent=fini?'Épuisé':envoi?'Un instant…':'Commander';
+  const fini=!col.stock;$('wa').disabled=fini||envoi;$('wa').textContent=fini?'Épuisé':envoi?'Un instant…':'Commander maintenant';
   const m=col.teinte;$('mt').setAttribute('stroke',m);$('pont').setAttribute('stroke',m);$('ch').setAttribute('fill',m);
 }
 const message=rep=>url+rep.tel+'?text='+encodeURIComponent(`Bonjour ${rep.nom}, je veux commander sur DIGINOVA MARKET :\n\nArticle : ${P.nom}\nCouleur : ${col.nom}\nQuantité : ${n}\nTotal : ${gnf(P.prix*n).replace(/\u00a0/g,' ')}\nVille ou quartier : ${$('quartier').value.trim()||'(à préciser)'}${tel?'\nMon numéro : +'+tel:''}`);
@@ -267,11 +270,13 @@ async function charger(){
   const[c,s]=await Promise.allSettled([liste('site_commerciaux'),liste('site_stock')]);
   if(c.value?.length)actifs=c.value.filter(x=>x.actif&&x.tel).sort((a,b)=>a.ordre-b.ordre);
   for(const d of s.value||[])for(const p of PRODUITS)for(const k of p.couleurs)if(k.sid===d.id)k.stock=Math.max(0,d.stock|0);
+  lu=lu||!!s.value?.length;
   const l=lien();if(l)retenir(l.id);
   if(P){n=Math.max(1,Math.min(n,col.stock||1));if(!col.stock)col=P.couleurs.find(k=>k.stock)||col;couleurs();maj()}
   equipe();
 }
 function couleurs(){
+  const reste=Math.max(...P.couleurs.map(c=>c.stock));$('dispo').textContent=!lu?'':reste?reste<=20?`Stock limité : ${reste} paires`:'':'Épuisé pour le moment';
   $('cols').innerHTML=P.couleurs.map((c,i)=>`<label><input type="radio" name="c" value="${i}" ${c===col?'checked':''} ${c.stock?'':'disabled'}><i class="dot" style="background:${c.teinte}"></i><span><b>${esc(c.nom)}</b><small>${c.stock?c.stock<4?'Plus que '+c.stock:'Disponible':'Épuisé'}</small></span></label>`).join('');
 }
 function show(p){
