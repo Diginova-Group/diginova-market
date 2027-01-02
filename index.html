@@ -222,6 +222,11 @@ $('wa').onclick=()=>{
   $('pres').textContent=`${n} × ${P.nom}, ${col.nom} : ${gnf(P.prix*n)}`;
   $('perr').textContent='';$('pok').hidden=true;$('pf').hidden=false;$('pan').hidden=false;$('ptl').focus();
 };
+/* Alerte sur les téléphones abonnés dans ntfy. Ce canal n'est pas privé : jamais de numéro ni de lieu du client ici */
+const ALERTE='diginova-market-4827';
+function alerter(rep){
+  fetch('https://ntfy.sh/',{method:'POST',keepalive:true,body:JSON.stringify({topic:ALERTE,title:'Nouvelle commande pour '+rep.nom,message:`${n} × ${P.nom}, ${col.nom}. Ouvre l'application pour contacter le client.`,priority:4,click:'https://diginova-group.github.io/diginova-commerce/'})}).catch(()=>{});
+}
 async function commander(direct){
   if(envoi)return;
   tel=numero($('ptl').value);
@@ -232,7 +237,7 @@ async function commander(direct){
   if(col.stock){
     const c=await choisir();rep=c[0];va=message(rep);
     if(va===note)ok=true;
-    else{const w=noter(rep,c[1]);ok=await(direct?Promise.race([w,new Promise(f=>setTimeout(()=>f(false),700))]):w);if(ok||direct)note=va}
+    else{const w=noter(rep,c[1]);ok=await(direct?Promise.race([w,new Promise(f=>setTimeout(()=>f(false),700))]):w);if(ok||direct)note=va;if(ok&&!direct)alerter(rep)}
   }
   envoi=false;maj();$('pval').disabled=$('pdir').disabled=false;$('pval').textContent='Valider ma commande';
   if(!rep){$('perr').textContent='Cette couleur vient d’être épuisée. Choisissez-en une autre.';return}
