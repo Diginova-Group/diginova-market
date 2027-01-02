@@ -90,6 +90,7 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
 .ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
 .ph img{width:100%;border-radius:11px;display:block}.ph a{color:var(--link);display:block;padding:10px 0;font-weight:600}
 .lnk{background:var(--card);padding:14px;border-radius:12px;overflow-wrap:anywhere}
+#film video{display:block;width:100%;max-width:340px;height:auto;aspect-ratio:9/16;border-radius:18px;margin-top:16px;background:#1238c9}
 #dispo{font-weight:600;margin-top:8px}
 .ok{list-style:none;margin:0;padding:0;display:grid;gap:7px}.ok li{padding-left:28px;position:relative}.ok li::before{content:"";position:absolute;left:5px;top:5px;width:6px;height:11px;border:solid #1da851;border-width:0 3px 3px 0;transform:rotate(42deg)}
 @media(max-width:680px){header.band{padding-block:9px}.brand{font-size:18px}header span{font-size:13px}.shop{gap:14px}#shop>.band:first-child{padding-top:12px}.rail img{aspect-ratio:4/3}.nav{top:calc(50% - 46px)}.th{gap:5px;margin-top:7px}.info{gap:14px}.info h1{font-size:27px}.price{font-size:31px}.shop,.demo .in{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:1fr;gap:14px}}
@@ -111,6 +112,7 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
   <ul class="facts" id="facts"></ul>
  </div>
 </div></section>
+<section class="band" id="film"><div class="in"><h2>Voyez-les en vidéo</h2><video controls playsinline preload="none" poster="video-affiche.jpg" width="720" height="1280" aria-label="Vidéo de présentation des lunettes, 16 secondes"><source src="video-lunettes.mp4" type="video/mp4"></video></div></section>
 <section class="band demo" id="demo"><div class="in">
  <div><h2>Clairs à l'intérieur, foncés au soleil</h2><p>Les verres réagissent à la lumière du jour : ils foncent dehors, puis redeviennent clairs à l'ombre. Faites glisser le bouton pour voir.</p></div>
  <div><svg viewBox="0 0 600 270" role="img" aria-label="Lunettes dont les verres foncent quand le soleil augmente">
@@ -281,7 +283,7 @@ function couleurs(){
 }
 function show(p){
   P=p;n=1;col=p.couleurs.find(c=>c.stock>0)||p.couleurs[0];
-  $('nom').textContent=p.nom;$('desc').textContent=p.desc;$('prix').textContent=gnf(p.prix);$('demo').hidden=!p.photochromique;
+  $('nom').textContent=p.nom;$('desc').textContent=p.desc;$('prix').textContent=gnf(p.prix);$('demo').hidden=$('film').hidden=!p.photochromique;
   $('rail').innerHTML=p.photos.map((s,i)=>`<img src="${s}" ${i?'loading="lazy"':'fetchpriority="high"'} width="750" height="750" alt="${esc(p.nom)}, photo ${i+1}">`).join('');$('rail').scrollLeft=0;
   $('th').innerHTML=p.photos.map((s,i)=>`<button aria-label="Voir la photo ${i+1}"><img src="${(p.mini||p.photos)[i]}" alt=""></button>`).join('');
   [...$('th').children].forEach((b,i)=>b.onclick=()=>go(i));
