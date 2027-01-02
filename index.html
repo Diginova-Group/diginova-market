@@ -146,6 +146,7 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
  <div class="lnk" id="lien"></div>
  <a class="btn" id="part" target="_blank" rel="noopener">Partager sur WhatsApp</a><button class="btn alt" id="copie">Copier mon lien</button>
  <h2>Photos à publier</h2><p>Appuyez longuement sur une photo pour l'enregistrer.</p><div class="ph" id="ph"></div>
+ <h2>Alerte de commande</h2><p>Vérifiez que ce téléphone peut envoyer une alerte ntfy.</p><button class="btn alt" id="essai">Tester l'alerte</button><p id="bilan" role="status" style="overflow-wrap:anywhere"></p>
 </div></main>
 <footer class="band" style="padding-block:20px"><div class="in">DIGINOVA MARKET, Conakry, Guinée</div></footer>
 
@@ -224,9 +225,17 @@ $('wa').onclick=()=>{
 };
 /* Alerte sur les téléphones abonnés dans ntfy. Ce canal n'est pas privé : jamais de numéro ni de lieu du client ici */
 const ALERTE='diginova-market-4827';
-function alerter(rep){
-  fetch('https://ntfy.sh/',{method:'POST',keepalive:true,body:JSON.stringify({topic:ALERTE,title:'Nouvelle commande pour '+rep.nom,message:`${n} × ${P.nom}, ${col.nom}. Ouvre l'application pour contacter le client.`,priority:4,click:'https://diginova-group.github.io/diginova-commerce/'})}).catch(()=>{});
+async function publier(titre,texte){
+  const clic='https://diginova-group.github.io/diginova-commerce/',bilan=[];
+  const voies=[['A',()=>fetch('https://ntfy.sh/'+ALERTE+'/publish?'+new URLSearchParams({title:titre,message:texte,priority:'high',click:clic}),{cache:'no-store',keepalive:true})],
+    ['B',()=>fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:ALERTE,title:titre,message:texte,priority:4,click:clic})})]];
+  for(const[nom,envoi]of voies){
+    try{const r=await envoi();if(r.ok)return{ok:true,bilan:[...bilan,nom+' : envoyée'].join(' ; ')};bilan.push(nom+' : refusée, code '+r.status)}catch(e){bilan.push(nom+' : '+e.name+', '+e.message)}
+  }
+  return{ok:false,bilan:bilan.join(' ; ')};
 }
+const alerter=rep=>publier('Nouvelle commande pour '+rep.nom,`${n} × ${P.nom}, ${col.nom}. Ouvre l'application pour contacter le client.`);
+$('essai').onclick=async()=>{$('essai').disabled=true;$('bilan').textContent='Envoi en cours…';const r=await publier('Test DIGINOVA Market',"L'alerte fonctionne depuis ce téléphone.");$('bilan').textContent=(r.ok?'Alerte envoyée. ':'Alerte non envoyée. ')+r.bilan;$('essai').disabled=false};
 async function commander(direct){
   if(envoi)return;
   tel=numero($('ptl').value);
