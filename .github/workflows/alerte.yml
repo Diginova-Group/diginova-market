@@ -1,0 +1,51 @@
+# Surveille le compteur public du site et envoie une alerte ntfy quand il augmente.
+# Aucune donnée de client n'est lue ni envoyée.
+name: Alerte nouveaux clients
+on:
+  schedule:
+    - cron: '3-59/5 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/alerte.yml']
+permissions: {}
+concurrency:
+  group: alerte
+  cancel-in-progress: false
+jobs:
+  alerte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          path: etat.txt
+          key: compteur-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: compteur-
+      - name: Compare et alerte
+        id: c
+        env:
+          EVENEMENT: ${{ github.event_name }}
+          COMPTEUR: https://firestore.googleapis.com/v1/projects/diginova-commerce/databases/(default)/documents/site_compteur/tour?key=AIzaSyD7kUW8hgThsz7SVjRx_ExgDUKnBL2UnlE
+        run: |
+          set -euo pipefail
+          n=$(curl -fsS -g --retry 3 -m 20 "$COMPTEUR" | jq -er '.fields.n.integerValue | tonumber')
+          avant=$(cat etat.txt 2>/dev/null || echo "$n")
+          echo "avant=$avant maintenant=$n"
+          envoyer() {
+            jq -n --arg t "$1" --arg m "$2" '{topic:"diginova-market-4827",title:$t,message:$m,priority:4,click:"https://diginova-group.github.io/diginova-commerce/"}' \
+              | curl -fsS --retry 3 -m 20 -d @- https://ntfy.sh/ > /dev/null
+          }
+          if [ "$n" -gt "$avant" ]; then
+            d=$((n - avant))
+            if [ "$d" -eq 1 ]; then t="Nouveau client sur le site"; else t="$d nouveaux clients sur le site"; fi
+            envoyer "$t" "Ouvre l'application, onglet Site de vente, et regarde Commandes à contacter."
+          elif [ "$EVENEMENT" != "schedule" ]; then
+            envoyer "Surveillance activée" "Tu seras prévenu ici quand un nouveau client commande sur DIGINOVA MARKET."
+          fi
+          if [ "$n" != "$(cat etat.txt 2>/dev/null || true)" ]; then echo "$n" > etat.txt; echo "garder=oui" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.c.outputs.garder == 'oui'
+        uses: actions/cache/save@v4
+        with:
+          path: etat.txt
+          key: compteur-${{ github.run_id }}-${{ github.run_attempt }}
