@@ -90,6 +90,7 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
 .ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
 .ph img{width:100%;border-radius:11px;display:block}.ph a{color:var(--link);display:block;padding:10px 0;font-weight:600}
 .lnk{background:var(--card);padding:14px;border-radius:12px;overflow-wrap:anywhere}
+.duo{position:relative;border-radius:18px;overflow:hidden}.duo img{display:block;width:100%;height:auto}#tint{position:absolute;inset:0;height:100%}
 #film video{display:block;width:100%;max-width:340px;height:auto;aspect-ratio:9/16;border-radius:18px;margin-top:16px;background:#1238c9}
 #dispo{font-weight:600;margin-top:8px}
 .ok{list-style:none;margin:0;padding:0;display:grid;gap:7px}.ok li{padding-left:28px;position:relative}.ok li::before{content:"";position:absolute;left:5px;top:5px;width:6px;height:11px;border:solid #1da851;border-width:0 3px 3px 0;transform:rotate(42deg)}
@@ -112,21 +113,11 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
   <ul class="facts" id="facts"></ul>
  </div>
 </div></section>
-<section class="band" id="film"><div class="in"><h2>Voyez-les en vidéo</h2><video controls playsinline preload="none" poster="video-affiche.jpg" width="720" height="1280" aria-label="Vidéo de présentation des lunettes, 16 secondes"><source src="video-lunettes.mp4" type="video/mp4"></video></div></section>
+<section class="band" id="film"><div class="in"><h2>Voyez-les en vidéo</h2><video controls playsinline preload="none" poster="video-affiche-2.jpg" width="720" height="1280" aria-label="Vidéo de présentation des lunettes, 16 secondes"><source src="video-lunettes-2.mp4" type="video/mp4"></video></div></section>
 <section class="band demo" id="demo"><div class="in">
  <div><h2>Clairs à l'intérieur, foncés au soleil</h2><p>Les verres réagissent à la lumière du jour : ils foncent dehors, puis redeviennent clairs à l'ombre. Faites glisser le bouton pour voir.</p></div>
- <div><svg viewBox="0 0 600 270" role="img" aria-label="Lunettes dont les verres foncent quand le soleil augmente">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050b2c"/><stop offset="1" stop-color="#2b3566"/></linearGradient></defs>
-  <circle id="sun" cx="500" cy="62" r="40" fill="#ff8a1f"/>
-  <ellipse cx="300" cy="252" rx="225" ry="9" fill="#0a2486"/>
-  <g id="mt" fill="#dfe6ff" stroke="#d5dae6" stroke-width="7" stroke-linejoin="round"><path id="L" d="M72 104H262L254 206Q250 226 228 226H112Q90 226 86 206Z"/><path id="R" d="M338 104H528L514 206Q510 226 488 226H372Q350 226 346 206Z"/></g>
-  <g id="tint" fill="url(#g)"><path d="M76 108H258L250 205Q247 222 228 222H112Q93 222 90 205Z"/><path d="M342 108H524L510 205Q507 222 488 222H372Q353 222 350 205Z"/></g>
-  <path d="M104 118H160L124 210H112Q101 210 99 200ZM370 118H426L390 210H378Q366 210 364 200Z" fill="#fff" opacity=".22"/>
-  <path id="pont" d="M258 118Q300 90 342 118" fill="none" stroke="#d5dae6" stroke-width="9"/>
-  <path d="M48 98Q52 82 74 82H236Q258 82 270 108L262 128Q252 106 232 106H92L84 124H60ZM552 98Q548 82 526 82H364Q342 82 330 108L338 128Q348 106 368 106H508L516 124H540Z" fill="#0b0d18"/>
-  <path d="M48 98h24v12H50zM552 98h-24v12h22z" fill="#d5dae6" id="ch"/>
- </svg>
- <label for="soleil"><span>À l'ombre</span><span>En plein soleil</span></label><input type="range" id="soleil" min="0" max="100" value="55"><small>Dessin d'illustration. La teinte réelle varie selon la lumière.</small></div>
+ <div><div class="duo"><img src="photos/ombre.jpg" loading="lazy" width="900" height="525" alt="Lunettes à l'ombre, verres clairs"><img id="tint" src="photos/soleil.jpg" loading="lazy" width="900" height="525" alt="Lunettes au soleil, verres foncés"></div>
+ <label for="soleil"><span>À l'ombre</span><span>En plein soleil</span></label><input type="range" id="soleil" min="0" max="100" value="55"><small>Effet simulé sur la photo du produit. La teinte réelle varie selon la lumière.</small></div>
 </div></section>
 <section class="band" id="autres" hidden><div class="in"><h2>Tous nos articles</h2><div class="tiles" id="tiles"></div></div></section>
 <section class="band"><div class="in"><h2>Commander en trois étapes</h2><ol class="steps"><li><b>Choisissez</b>La couleur et la quantité.</li><li><b>Laissez votre numéro</b>Un conseiller vous contacte pour confirmer la commande.</li><li><b>Recevez votre commande</b>À Conakry, la livraison est gratuite et vous payez à la réception. Pour les autres villes, votre conseiller vous donne le tarif.</li></ol></div></section>
@@ -196,7 +187,6 @@ function maj(){
   const t=P.prix*n;$('qte').textContent=n;$('total').textContent=gnf(t);$('btx').textContent=n+' × '+col.nom;
   
   const fini=!col.stock;$('wa').disabled=fini||envoi;$('wa').textContent=fini?'Épuisé':envoi?'Un instant…':'Commander maintenant';
-  const m=col.teinte;$('mt').setAttribute('stroke',m);$('pont').setAttribute('stroke',m);$('ch').setAttribute('fill',m);
 }
 const message=rep=>url+rep.tel+'?text='+encodeURIComponent(`Bonjour ${rep.nom}, je veux commander sur DIGINOVA MARKET :\n\nArticle : ${P.nom}\nCouleur : ${col.nom}\nQuantité : ${n}\nTotal : ${gnf(P.prix*n).replace(/\u00a0/g,' ')}\nVille ou quartier : ${$('quartier').value.trim()||'(à préciser)'}${tel?'\nMon numéro : +'+tel:''}`);
 /* Tour de rôle : le compteur de la base augmente de 1 à chaque nouveau client */
@@ -296,7 +286,7 @@ $('moins').onclick=()=>{n=Math.max(1,n-1);maj()};$('plus').onclick=()=>{n=Math.m
 $('rail').onscroll=mark;
 $('prev').onclick=()=>go((cur()-1+P.photos.length)%P.photos.length);$('next').onclick=()=>go((cur()+1)%P.photos.length);
 $('rail').onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();go(cur()+d)}};
-const sol=()=>{const v=$('soleil').value/100;$('tint').setAttribute('opacity',.04+v*.86);$('sun').setAttribute('opacity',.2+v*.8);$('sun').setAttribute('r',26+v*24)};$('soleil').oninput=sol;sol();
+const sol=()=>{$('tint').style.opacity=$('soleil').value/100};$('soleil').oninput=sol;sol();
 if(PRODUITS.length>1){$('autres').hidden=false;$('tiles').innerHTML=PRODUITS.map(p=>`<button><img src="${p.photos[0]}" alt=""><span><b>${esc(p.nom)}</b></span><span>${gnf(p.prix)}</span></button>`).join('');[...$('tiles').children].forEach((b,i)=>b.onclick=()=>{show(PRODUITS[i]);scrollTo(0,0)})}
 /* espace commerciaux : adresse du site + #equipe */
 function equipe(){const v=$('qui').value;$('qui').innerHTML=actifs.map(c=>`<option value="${esc(c.id)}">${esc(c.nom)}</option>`).join('');if(find(v))$('qui').value=v;if(actifs.length)team()}
